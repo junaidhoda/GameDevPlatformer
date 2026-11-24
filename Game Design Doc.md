@@ -127,6 +127,9 @@
 | 17 Nov 2026 | Favourite part was the jump pads | Bubble burst, bubble trail and camera shake on launch | ff0dcfe |
 | 17 Nov 2026 | Movement felt limited | Sprint, jump buffering, short hops, diver turns to face movement | ff0dcfe |
 | 17 Nov 2026 | Wanted a character and more visual design | Diver visor, flippers and breathing bubbles, underwater fog | ff0dcfe |
+| 24 Nov 2026 | Controls were hard to get used to | Not changed yet | |
+| 24 Nov 2026 | Dash was satisfying (after the 17 Nov dash changes) | Not changed yet | |
+| 24 Nov 2026 | Game felt very difficult; would remove the moving tiles | Not changed yet | |
 
 ## Scenes
 
@@ -141,3 +144,4 @@
 | 13 Oct 2026 | First draft from our design notes |
 | Oct 2026 | Camera change and harmful characters approved for the prototype |
 | 24 Nov 2026 | Rebuilt from our group design doc, with every feature labelled and its status; added playtesting changes and scenes |
+| 24 Nov 2026 | Added feedback from our second playtest (24 Nov) |
