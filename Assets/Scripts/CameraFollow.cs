@@ -22,11 +22,17 @@ public class CameraFollow : MonoBehaviour
     }
 
     // Shake the camera for a moment. Strength is how far it moves, in units.
+    // A weaker shake never cuts a stronger one short.
+    // Uses real time, so the camera keeps shaking during a hitstop freeze.
     public static void Shake(float strength, float duration)
     {
+        float timeLeft = shakeEndTime - Time.unscaledTime;
+        float current = timeLeft > 0f ? shakeStrength * (timeLeft / shakeLength) : 0f;
+        if (strength < current) return;
+
         shakeStrength = strength;
         shakeLength = Mathf.Max(0.01f, duration);
-        shakeEndTime = Time.time + duration;
+        shakeEndTime = Time.unscaledTime + duration;
     }
 
     void LateUpdate()
@@ -42,8 +48,8 @@ public class CameraFollow : MonoBehaviour
 
         // Shake fades out over its duration
         Vector3 shake = Vector3.zero;
-        float timeLeft = shakeEndTime - Time.time;
-        if (timeLeft > 0f)
+        float timeLeft = shakeEndTime - Time.unscaledTime;
+        if (timeLeft > 0f && Time.timeScale > 0f) // no shaking behind the pause / game over menus
             shake = Random.insideUnitSphere * shakeStrength * (timeLeft / shakeLength);
 
         transform.position = followPosition + shake;

@@ -85,14 +85,17 @@ public class ExplodingFish : MonoBehaviour
             yield return null;
         }
 
-        // Bang
+        // Bang (felt through the camera if the player is anywhere near)
+        if (player != null && Vector3.Distance(player.position, transform.position) <= blastRadius * 2.5f)
+            CameraFollow.Shake(0.35f, 0.35f);
+
         if (player != null && Vector3.Distance(player.position, transform.position) <= blastRadius)
         {
             PlayerDash dash = player.GetComponent<PlayerDash>();
             bool safe = dash != null && dash.IsInvulnerable;
             if (!safe)
             {
-                health.TakeDamage(damage);
+                health.TakeDamage(damage, transform.position);
                 if (movement != null) movement.Launch(knockUpSpeed);
             }
         }

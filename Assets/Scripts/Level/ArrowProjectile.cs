@@ -29,7 +29,8 @@ public class ArrowProjectile : MonoBehaviour
         if (other.isTrigger) return; // ignore treasure, zones, etc.
 
         PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
-        if (player != null) player.TakeDamage(damage);
+        // Knock the player along the way the arrow was flying
+        if (player != null) player.TakeDamage(damage, transform.position - velocity.normalized);
 
         hasHit = true;
         Destroy(gameObject);

@@ -41,7 +41,11 @@ public class KillZone : MonoBehaviour
         controller.enabled = true;
 
         PlayerMovement movement = controller.GetComponent<PlayerMovement>();
-        if (movement != null) movement.Launch(0f);
+        if (movement != null)
+        {
+            movement.Launch(0f);
+            movement.ClearKnockback();
+        }
 
         // Coming back to a checkpoint gives a fresh breath of air
         OxygenSupply oxygen = controller.GetComponent<OxygenSupply>();

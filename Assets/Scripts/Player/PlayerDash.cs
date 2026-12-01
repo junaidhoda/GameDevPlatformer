@@ -19,6 +19,8 @@ public class PlayerDash : MonoBehaviour
     [Header("Combat")]
     public float hitRadius = 1.3f;
     public float safeTimeAfterDash = 0.2f;
+    [Tooltip("Tiny freeze when the dash destroys something")]
+    public float killHitStop = 0.06f;
 
     [Header("Look")]
     public Color dashColour = new Color(0.3f, 0.9f, 1f);
@@ -128,6 +130,10 @@ public class PlayerDash : MonoBehaviour
 
         if (bodyRenderer != null) bodyRenderer.material.color = dashColour;
         if (trail != null) trail.emitting = true;
+
+        // Little kick so the dash feels fast
+        CameraFollow.Shake(0.06f, 0.1f);
+        GameFeel.Flash(dashColour, 0.22f, 0.2f);
     }
 
     void EndDash()
@@ -144,18 +150,21 @@ public class PlayerDash : MonoBehaviour
         Collider[] hits = Physics.OverlapSphere(
             transform.position, hitRadius, ~0, QueryTriggerInteraction.Collide);
 
+        bool hitSomething = false;
+
         foreach (Collider hit in hits)
         {
             if (hit.transform.IsChildOf(transform)) continue;
 
             DashKillable enemy = hit.GetComponentInParent<DashKillable>();
-            if (enemy != null) { enemy.Kill(); continue; }
+            if (enemy != null) { enemy.Kill(); hitSomething = true; continue; }
 
             PufferfishAI fish = hit.GetComponentInParent<PufferfishAI>();
             if (fish != null)
             {
                 DashKillable.Pop(fish.transform.position, new Color(1f, 0.85f, 0.4f));
                 Destroy(fish.gameObject);
+                hitSomething = true;
                 continue;
             }
 
@@ -164,6 +173,7 @@ public class PlayerDash : MonoBehaviour
             {
                 DashKillable.Pop(mine.transform.position, new Color(1f, 0.5f, 0.3f));
                 Destroy(mine.gameObject);
+                hitSomething = true;
                 continue;
             }
 
@@ -172,6 +182,7 @@ public class PlayerDash : MonoBehaviour
             {
                 DashKillable.Pop(arrow.transform.position, new Color(0.8f, 0.95f, 1f));
                 Destroy(arrow.gameObject);
+                hitSomething = true;
                 continue;
             }
 
@@ -180,8 +191,16 @@ public class PlayerDash : MonoBehaviour
             {
                 DashKillable.Pop(boomFish.transform.position, new Color(1f, 0.55f, 0.15f));
                 Destroy(boomFish.gameObject);
+                hitSomething = true;
                 continue;
             }
+        }
+
+        // Freeze for a split second and shake, so defeating something feels punchy
+        if (hitSomething)
+        {
+            GameFeel.HitStop(killHitStop);
+            CameraFollow.Shake(0.22f, 0.18f);
         }
     }
 

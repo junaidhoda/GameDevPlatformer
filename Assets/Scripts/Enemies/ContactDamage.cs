@@ -16,7 +16,7 @@ public class ContactDamage : MonoBehaviour
         PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
         if (player == null) return;
 
-        player.TakeDamage(damage);
+        player.TakeDamage(damage, transform.position);
         nextHit = Time.time + hitCooldown;
     }
 }

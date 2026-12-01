@@ -26,7 +26,9 @@ public class SeaMineDamage : MonoBehaviour
         if (player != null)
         {
             hasHit = true;
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, transform.position);
+            DashKillable.Pop(transform.position, new Color(1f, 0.5f, 0.3f));
+            CameraFollow.Shake(0.4f, 0.35f);
             Destroy(gameObject);
         }
         else if (hitObject.name == "Ground")

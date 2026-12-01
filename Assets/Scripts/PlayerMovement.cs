@@ -19,6 +19,8 @@ public class PlayerMovement : MonoBehaviour
     public float shortHopMultiplier = 0.5f;
     [Tooltip("How quickly the diver turns to face where they are moving")]
     public float turnSpeed = 12f;
+    [Tooltip("How quickly the push from being hit wears off")]
+    public float knockbackDrag = 18f;
 
     private CharacterController controller;
     private float verticalSpeed;
@@ -37,6 +39,9 @@ public class PlayerMovement : MonoBehaviour
 
     // Slippery platforms (SlipperyPlatform): speed changes slowly so you slide
     private Vector3 horizontalVelocity;
+
+    // Push from getting hit (PlayerHealth), fades out over a moment
+    private Vector3 knockbackVelocity;
     private int slipperyFrame = -10;
     private float slipperyGrip = 5f;
 
@@ -115,7 +120,9 @@ public class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, facing, turnSpeed * Time.deltaTime);
         }
 
-        movement = horizontalVelocity;
+        knockbackVelocity = Vector3.MoveTowards(knockbackVelocity, Vector3.zero, knockbackDrag * Time.deltaTime);
+
+        movement = horizontalVelocity + knockbackVelocity;
         movement.y = verticalSpeed;
 
         if (!IsGrounded) fallSpeed = Mathf.Min(fallSpeed, verticalSpeed);
@@ -126,8 +133,13 @@ public class PlayerMovement : MonoBehaviour
         if (IsGrounded) lastGroundedTime = Time.time;
 
         // Small puff of sand when landing from a big fall
+        // and a thud of camera shake, bigger the further you fell
         if (IsGrounded && !wasGrounded && fallSpeed < -9f)
+        {
             DashKillable.Pop(transform.position + Vector3.down * 0.9f, new Color(0.85f, 0.8f, 0.65f));
+            float impact = Mathf.Clamp01((-fallSpeed - 9f) / 10f);
+            CameraFollow.Shake(0.08f + 0.12f * impact, 0.15f);
+        }
         if (IsGrounded) fallSpeed = 0f;
         wasGrounded = IsGrounded;
     }
@@ -137,6 +149,20 @@ public class PlayerMovement : MonoBehaviour
     {
         risingFromOwnJump = false;
         verticalSpeed = upwardSpeed;
+    }
+
+    // Used by PlayerHealth when hit: push sideways and pop up a little
+    public void Knockback(Vector3 push, float upwardSpeed)
+    {
+        knockbackVelocity = push;
+        risingFromOwnJump = false;
+        verticalSpeed = Mathf.Max(verticalSpeed, upwardSpeed);
+    }
+
+    // Used when respawning, so you don't get pushed off the checkpoint
+    public void ClearKnockback()
+    {
+        knockbackVelocity = Vector3.zero;
     }
 
     // Called by PlayerPlatformContact every frame the player stands on a slippery platform

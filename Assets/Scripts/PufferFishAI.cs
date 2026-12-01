@@ -46,7 +46,7 @@ public class PufferfishAI : MonoBehaviour
 
         if (player != null && Time.time >= nextHitTime)
         {
-            player.TakeDamage(damage);
+            player.TakeDamage(damage, transform.position);
             nextHitTime = Time.time + 1.5f;
         }
     }
