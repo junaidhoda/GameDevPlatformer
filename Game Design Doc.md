@@ -18,11 +18,11 @@
 | # | Feature | Type | Status |
 |---|---|---|---|
 | 1.A | Move forward / backward, strafe left / right | REQUIRED | Done |
-| 1.B | Rotate left / right | REQUIRED | Partial (the diver turns to face the way they move) |
+| 1.B | Rotate left / right | REQUIRED | Done (camera turns with the arrow keys or mouse; movement follows the camera) |
 | 1.C | Jump | REQUIRED | Done |
 | 1.D | Sprint | REQUIRED | Done (Left Shift) |
-| 1.E | Crouch | REQUIRED | Planned |
-| 1.F | Movement suggests water resistance, no swimming | REQUIRED | Partial (floaty low-gravity jumps) |
+| 1.E | Crouch | REQUIRED | Done (Left Ctrl) |
+| 1.F | Movement suggests water resistance, no swimming | REQUIRED | Done (floaty jumps, gradual speed up and slow down) |
 | 1.1 | Being able to dash in the air and on the ground for a quick burst of movement | ADDITIONAL | Done |
 | 1.2 | The bursts have a stamina bar that comes back with time | ADDITIONAL | Done (dash meter) |
 | 1.3 | There are items that restore part of your stamina bar instantly | ADDITIONAL | Planned |
@@ -56,7 +56,7 @@
 | 4.A | Spiky fish | REQUIRED | Done (pufferfish) |
 | 4.B | Exploding fish | REQUIRED | Done |
 | 4.C | Sticky trash that adds to the player's weight | REQUIRED | Done |
-| 4.D | Sticky trash that affects vision | REQUIRED | Planned |
+| 4.D | Sticky trash that affects vision | REQUIRED | Done (Level 4) |
 | 4.1 | Places between fights and platforming with arrows that shoot across the screen that the player must avoid | ADDITIONAL | Done |
 | 4.2 | Sharks that follow us through certain themes and levels until we finish that level, like a time chase | ADDITIONAL | Planned |
 | 4.3 | An old booby trap from a shipwreck which shoots an arrow at the player when triggered (movement-sensitive trap) | ADDITIONAL | Partial (arrow traps fire when the player comes into range) |
@@ -69,7 +69,7 @@
 | 5.A | Reset to the start or last checkpoint after falling or being harmed | REQUIRED | Done (falling resets; traps take health) |
 | 5.1 | Checkpoints are placed throughout the levels, saving progress when the player reaches certain areas | ADDITIONAL | Done |
 | 5.2 | If the player falls off a platform or gets killed by an enemy or trap, they respawn at the last checkpoint they activated | ADDITIONAL | Partial (falling respawns; 0 health is game over) |
-| 5.3 | Checkpoints change colour or glow when activated | ADDITIONAL | Planned |
+| 5.3 | Checkpoints change colour or glow when activated | ADDITIONAL | Done |
 | 5.4 | Players can restart the current level from the beginning to improve their time | ADDITIONAL | Done (Restart in the pause menu) |
 
 ## 6. Treasure
@@ -130,6 +130,8 @@
 | 24 Nov 2026 | Controls were hard to get used to | Not changed yet | |
 | 24 Nov 2026 | Dash was satisfying (after the 17 Nov dash changes) | Not changed yet | |
 | 24 Nov 2026 | Game felt very difficult; would remove the moving tiles | Not changed yet | |
+| 24 Nov 2026 and 1 Dec 2026 | Controls hard to get used to; wanted more UI in the main menu | How to Play screen with the controls, in the main menu and pause menu | |
+| 1 Dec 2026 | Movement was stiff; wanted to move the camera but it was locked | Camera can be turned; movement speeds up and slows down gradually | |
 
 ## Scenes
 
@@ -145,3 +147,4 @@
 | Oct 2026 | Camera change and harmful characters approved for the prototype |
 | 24 Nov 2026 | Rebuilt from our group design doc, with every feature labelled and its status; added playtesting changes and scenes |
 | 24 Nov 2026 | Added feedback from our second playtest (24 Nov) |
+| 1 Dec 2026 | Rotate, crouch, water feel, vision trash and checkpoint glow done; third playtest (1 Dec) changes added |

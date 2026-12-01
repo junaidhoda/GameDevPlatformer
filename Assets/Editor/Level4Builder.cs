@@ -189,7 +189,7 @@ public static class Level4Builder
 
         // Patches leave a zig-zag path: up the left, across, then up the middle-right lane
         Trash(section, "TrashA", 1.5f, 78.5f, 1.2f, 5f, 1.4f);
-        Trash(section, "TrashB", -1.75f, 81.1f, 1.2f, 4.5f, 1.4f);
+        Trash(section, "TrashB", -1.75f, 81.1f, 1.2f, 4.5f, 1.4f, StickyTrash.Effect.Vision);
         Trash(section, "TrashC", 3f, 83.4f, 1.2f, 2f, 1.2f);
 
         // Treasure sitting in the rubbish - worth getting stuck for?
@@ -536,7 +536,8 @@ public static class Level4Builder
     }
 
     // Flat sticky patch with some rubbish on it, and a trigger above it
-    static void Trash(Transform parent, string name, float x, float z, float top, float width, float depth)
+    static void Trash(Transform parent, string name, float x, float z, float top, float width, float depth,
+        StickyTrash.Effect effect = StickyTrash.Effect.Weight)
     {
         GameObject patch = new GameObject(name);
         Undo.RegisterCreatedObjectUndo(patch, name);
@@ -566,7 +567,7 @@ public static class Level4Builder
         box.isTrigger = true;
         box.center = new Vector3(0f, 0.6f, 0f);
         box.size = new Vector3(width, 1.2f, depth);
-        patch.AddComponent<StickyTrash>();
+        patch.AddComponent<StickyTrash>().effect = effect;
     }
 
     static void Fish(Transform parent, string name, Vector3 position, Vector3 swim, float speed)

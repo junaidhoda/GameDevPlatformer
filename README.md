@@ -13,14 +13,18 @@ An underwater 3D platformer. Dive through four levels, collect the treasure and 
 | W A S D | Move |
 | Space | Jump (let go early for a smaller hop) |
 | Left Shift | Sprint |
+| Left Ctrl | Crouch |
 | Q or Right Click | Dash (works in the air too, defeats enemies you dash through) |
+| Left / Right Arrow, or hold Left Click and move the mouse | Turn the camera |
 | Esc or P | Pause |
 
 - Collect treasure to fill the counter at the top right. Treasure also heals you.
-- Don't fall: you go back to the last checkpoint you stood on.
+- Don't fall: you go back to the last checkpoint you stood on. Checkpoints are the rings that glow when you reach them.
 - Enemies and traps take away health. At 0 health, or when the timer runs out, it's game over.
 - Each new level gives you extra time.
+- Brown trash slows you down, dark trash clouds your visor for a few seconds.
 - In Level 4 your oxygen tank breaks: touch air bubbles to refill it.
+- The controls are also on the How to Play screen in the main menu and pause menu.
 
 ## Opening the Project
 

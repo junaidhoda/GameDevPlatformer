@@ -22,6 +22,20 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("How quickly the push from being hit wears off")]
     public float knockbackDrag = 18f;
 
+    [Header("Water feel")]
+    [Tooltip("How quickly the diver speeds up on the ground")]
+    public float groundAcceleration = 35f;
+    [Tooltip("How quickly the diver speeds up or changes direction in the air")]
+    public float airAcceleration = 20f;
+    [Tooltip("How quickly the water slows the diver down when no key is held")]
+    public float waterDrag = 25f;
+
+    [Header("Crouch (Left Ctrl)")]
+    [Tooltip("Speed while crouching, compared to walking")]
+    public float crouchSpeedMultiplier = 0.5f;
+    [Tooltip("Height while crouching, compared to standing")]
+    public float crouchHeightScale = 0.6f;
+
     private CharacterController controller;
     private float verticalSpeed;
     private float lastGroundedTime = -999f;
@@ -36,6 +50,8 @@ public class PlayerMovement : MonoBehaviour
     // call controller.Move afterwards and overwrite it.
     public bool IsGrounded { get; private set; }
     public bool IsSprinting { get; private set; }
+    public bool IsCrouching { get; private set; }
+    private float standingScaleY;
 
     // Slippery platforms (SlipperyPlatform): speed changes slowly so you slide
     private Vector3 horizontalVelocity;
@@ -54,6 +70,7 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         controller = GetComponent<CharacterController>();
+        standingScaleY = transform.localScale.y;
     }
 
     void Update()
@@ -71,7 +88,13 @@ public class PlayerMovement : MonoBehaviour
             if (keys.dKey.isPressed) input.x += 1;
         }
 
-        Vector3 movement = new Vector3(input.x, 0, input.y).normalized;
+        // WASD turns with the camera, so W always moves away from the camera
+        Vector3 movement = CameraFollow.ControlRotation * new Vector3(input.x, 0, input.y).normalized;
+
+        // Crouch while Left Ctrl is held. Only stand back up if there's room above.
+        bool wantsCrouch = keys != null && keys.leftCtrlKey.isPressed;
+        if (wantsCrouch && !IsCrouching) Crouch();
+        else if (!wantsCrouch && IsCrouching && HasRoomToStand()) StandUp();
 
         if (IsGrounded && verticalSpeed < 0)
             verticalSpeed = -2f;
@@ -102,16 +125,19 @@ public class PlayerMovement : MonoBehaviour
 
         verticalSpeed += gravity * Time.deltaTime;
 
-        IsSprinting = keys != null && keys.leftShiftKey.isPressed && movement.sqrMagnitude > 0.01f && !IsSlowed;
+        IsSprinting = keys != null && keys.leftShiftKey.isPressed && movement.sqrMagnitude > 0.01f && !IsSlowed && !IsCrouching;
         float speedScale = IsSlowed ? slowMoveMultiplier : 1f;
         if (IsSprinting) speedScale *= sprintMultiplier;
+        if (IsCrouching) speedScale *= crouchSpeedMultiplier;
         Vector3 targetVelocity = movement * moveSpeed * speedScale;
 
+        // Water resistance: speed builds up and fades away instead of changing instantly
         bool onSlipperyGround = Time.frameCount - slipperyFrame <= 2;
-        if (onSlipperyGround)
-            horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, slipperyGrip * Time.deltaTime);
-        else
-            horizontalVelocity = targetVelocity;
+        float change;
+        if (onSlipperyGround) change = slipperyGrip;
+        else if (movement.sqrMagnitude < 0.01f) change = waterDrag;
+        else change = IsGrounded ? groundAcceleration : airAcceleration;
+        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, change * Time.deltaTime);
 
         // Turn the diver to face the way they are moving
         if (movement.sqrMagnitude > 0.01f)
@@ -163,6 +189,42 @@ public class PlayerMovement : MonoBehaviour
     public void ClearKnockback()
     {
         knockbackVelocity = Vector3.zero;
+        horizontalVelocity = Vector3.zero;
+    }
+
+    // Squash down from the top, keeping the feet where they are
+    void Crouch()
+    {
+        IsCrouching = true;
+        SetHeight(crouchHeightScale);
+    }
+
+    void StandUp()
+    {
+        IsCrouching = false;
+        SetHeight(1f);
+    }
+
+    void SetHeight(float scale)
+    {
+        float oldHeight = controller.height * transform.localScale.y;
+        Vector3 size = transform.localScale;
+        size.y = standingScaleY * scale;
+
+        controller.enabled = false; // let us move the player directly
+        transform.localScale = size;
+        transform.position += Vector3.up * (controller.height * size.y - oldHeight) * 0.5f;
+        controller.enabled = true;
+    }
+
+    // Is there space above the head to stand up again?
+    bool HasRoomToStand()
+    {
+        float crouchedHeight = controller.height * transform.localScale.y;
+        float standingHeight = controller.height * standingScaleY;
+        Vector3 top = transform.position + Vector3.up * (crouchedHeight * 0.5f - 0.05f);
+        return !Physics.SphereCast(top, controller.radius * 0.9f, Vector3.up, out _,
+            standingHeight - crouchedHeight + 0.05f, ~0, QueryTriggerInteraction.Ignore);
     }
 
     // Called by PlayerPlatformContact every frame the player stands on a slippery platform

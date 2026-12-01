@@ -9,6 +9,7 @@ public class PauseMenu : MonoBehaviour
     public static bool IsPaused { get; private set; }
 
     private GameObject menu;
+    private GameObject howToPlay;
     private CursorLockMode previousLock;
     private bool previousCursorVisible;
 
@@ -46,6 +47,7 @@ public class PauseMenu : MonoBehaviour
         menu = GameMenuUI.Build("PauseMenuUI", "GAME", "PAUSED", null,
             new GameMenuUI.ButtonSpec("RESUME", Resume),
             new GameMenuUI.ButtonSpec("RESTART LEVEL", RestartLevel),
+            new GameMenuUI.ButtonSpec("HOW TO PLAY", ShowHowToPlay),
             new GameMenuUI.ButtonSpec("MAIN MENU", GoToMainMenu),
             new GameMenuUI.ButtonSpec("QUIT", Quit, GameMenuUI.ButtonStyle.Danger));
     }
@@ -53,10 +55,16 @@ public class PauseMenu : MonoBehaviour
     public void Resume()
     {
         if (menu != null) Destroy(menu);
+        if (howToPlay != null) Destroy(howToPlay);
         IsPaused = false;
         Time.timeScale = 1f;
         Cursor.lockState = previousLock;
         Cursor.visible = previousCursorVisible;
+    }
+
+    void ShowHowToPlay()
+    {
+        howToPlay = HowToPlayMenu.Show();
     }
 
     void RestartLevel()

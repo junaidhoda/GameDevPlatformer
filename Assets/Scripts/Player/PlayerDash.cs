@@ -222,6 +222,7 @@ public class PlayerDash : MonoBehaviour
         if (Keyboard.current.aKey.isPressed) input.x -= 1;
         if (Keyboard.current.dKey.isPressed) input.x += 1;
 
-        return input.normalized;
+        // Turn with the camera, the same way as PlayerMovement
+        return CameraFollow.ControlRotation * input.normalized;
     }
 }

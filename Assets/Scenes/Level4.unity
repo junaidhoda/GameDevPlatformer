@@ -15548,6 +15548,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   moveMultiplier: 0.45
   jumpMultiplier: 0.5
+  effect: 1
   stickTime: 3
 --- !u!65 &2105238648
 BoxCollider:
